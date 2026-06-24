@@ -56,8 +56,21 @@ add_library(${PROJECT_NAME} SHARED
   src/PolygonRosConverter.cpp
 )
 
-ament_target_dependencies(${PROJECT_NAME} SYSTEM
-  ${dependencies}
+target_link_libraries(${PROJECT_NAME} PUBLIC
+  cv_bridge::cv_bridge
+  ${geometry_msgs_TARGETS}
+  grid_map_core::grid_map_core
+  grid_map_cv::grid_map_cv
+  ${grid_map_msgs_TARGETS}
+  ${nav2_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  rclcpp::rclcpp
+  rcutils::rcutils
+  rosbag2_cpp::rosbag2_cpp
+  ${sensor_msgs_TARGETS}
+  ${std_msgs_TARGETS}
+  tf2::tf2
+  ${visualization_msgs_TARGETS}
 )
 
 #############
