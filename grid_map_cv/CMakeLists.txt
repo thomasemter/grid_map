@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(grid_map_cv)
 
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 ## Find ament packages
 find_package(ament_cmake REQUIRED)
 find_package(cv_bridge REQUIRED)
@@ -56,6 +60,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
 # https://github.com/ros/filters/pull/70
 target_include_directories(${PROJECT_NAME}
   PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
     ${filters_INCLUDE_DIRS}
 )
 
@@ -66,6 +72,7 @@ target_include_directories(${PROJECT_NAME}
 # Mark executables and/or libraries for installation
 install(
   TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -127,8 +134,7 @@ if(TARGET ${PROJECT_NAME}-test)
   target_link_libraries(${PROJECT_NAME}-test ${PROJECT_NAME})
 endif()
 
-ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_dependencies(${dependencies})
 pluginlib_export_plugin_description_file(filters filter_plugins.xml)
 ament_package()

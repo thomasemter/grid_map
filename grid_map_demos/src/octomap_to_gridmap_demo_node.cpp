@@ -19,10 +19,12 @@ int main(int argc, char ** argv)
 
   rclcpp::sleep_for(std::chrono::seconds(2));
 
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(octomapToGridmapDemo);
   rclcpp::Rate r(0.1);  // 1 hz
   while (rclcpp::ok()) {
     octomapToGridmapDemo->convertAndPublishMap();
-    rclcpp::spin_some(octomapToGridmapDemo);
+    executor.spin_some();
     r.sleep();
   }
   return 0;

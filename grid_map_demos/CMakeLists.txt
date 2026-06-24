@@ -1,5 +1,9 @@
-cmake_minimum_required(VERSION 3.5.0)
+cmake_minimum_required(VERSION 3.10)
 project(grid_map_demos)
+
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
 
 ## Find ament_cmake macros and libraries
 find_package(ament_cmake REQUIRED)
@@ -112,77 +116,62 @@ add_executable(
 )
 
 ## Specify libraries to link a library or executable target against
-ament_target_dependencies(
-  simple_demo SYSTEM
-  ${dependencies}
+set(common_deps
+  ${grid_map_msgs_TARGETS}
+  grid_map_ros::grid_map_ros
+  rclcpp::rclcpp
 )
 
-ament_target_dependencies(
-  tutorial_demo SYSTEM
-  ${dependencies}
+target_link_libraries(simple_demo PRIVATE ${common_deps})
+target_link_libraries(tutorial_demo PRIVATE ${common_deps})
+target_link_libraries(iterators_demo PRIVATE ${common_deps})
+target_link_libraries(image_to_gridmap_demo PRIVATE ${common_deps})
+
+target_link_libraries(octomap_to_gridmap_demo PRIVATE
+  ${common_deps}
+  grid_map_octomap::grid_map_octomap
+  ${octomap_msgs_TARGETS}
 )
 
-ament_target_dependencies(
-  iterators_demo SYSTEM
-  ${dependencies}
+# octomap's public headers include the deprecated <ciso646> under C++20, which trips
+# -Werror=cpp. octomap is a third-party dependency we can't change, and CMake strips the
+# implicit /usr/include so it can't be demoted to a system include here, so just stop
+# treating its preprocessor #warning as an error for the target that pulls it in.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  target_compile_options(octomap_to_gridmap_demo PRIVATE -Wno-error=cpp)
+endif()
+
+target_link_libraries(move_demo PRIVATE ${common_deps})
+target_link_libraries(iterator_benchmark PRIVATE grid_map_core::grid_map_core)
+target_link_libraries(opencv_demo PRIVATE
+  ${common_deps}
+  grid_map_cv::grid_map_cv
+  ${OpenCV_LIBS}
+)
+target_link_libraries(resolution_change_demo PRIVATE ${common_deps})
+
+target_link_libraries(filters_demo_lib PRIVATE ${common_deps})
+
+target_include_directories(filters_demo_lib SYSTEM PRIVATE
+  ${filters_INCLUDE_DIRS}
 )
 
-ament_target_dependencies(image_to_gridmap_demo SYSTEM
-  ${dependencies}
+target_link_libraries(filters_demo
+  filters_demo_lib
+  ${common_deps}
 )
 
-ament_target_dependencies(
-  octomap_to_gridmap_demo SYSTEM
-  ${dependencies}
-  grid_map_octomap
-  octomap_msgs
+target_include_directories(filters_demo SYSTEM PRIVATE
+  ${filters_INCLUDE_DIRS}
 )
 
-ament_target_dependencies(
-  move_demo SYSTEM
-  ${dependencies}
+target_link_libraries(normal_filter_comparison_demo PRIVATE ${common_deps})
+
+target_include_directories(normal_filter_comparison_demo SYSTEM PRIVATE
+  ${filters_INCLUDE_DIRS}
 )
 
-ament_target_dependencies(
-  iterator_benchmark SYSTEM
-  grid_map_core
-)
-
-ament_target_dependencies(
-  opencv_demo SYSTEM
-  ${dependencies}
-  grid_map_cv
-)
-
-ament_target_dependencies(
-  resolution_change_demo SYSTEM
-  ${dependencies}
-)
-
-target_link_libraries(filters_demo filters_demo_lib)
-
-ament_target_dependencies(
-  filters_demo_lib SYSTEM
-  ${dependencies}
-  filters
-)
-
-ament_target_dependencies(
-  filters_demo SYSTEM
-  ${dependencies}
-  filters
-)
-
-ament_target_dependencies(
-  normal_filter_comparison_demo SYSTEM
-  ${dependencies}
-  filters
-)
-
-ament_target_dependencies(
-  interpolation_demo SYSTEM
-  ${dependencies}
-)
+target_link_libraries(interpolation_demo PRIVATE ${common_deps})
 
 set(targets_list
   filters_demo

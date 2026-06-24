@@ -6,7 +6,7 @@
  *      Institute: ETH Zurich, Robotic Systems Lab
  */
 
-#include <ament_index_cpp/get_package_share_directory.hpp>
+#include <ament_index_cpp/get_package_share_path.hpp>
 
 #include <pcl/common/common.h>
 #include <pcl/common/transforms.h>
@@ -52,7 +52,7 @@ void setVerbosityLevelToDebugIfFlagSet(rclcpp::Node::SharedPtr & node)
 
 std::string getParameterPath()
 {
-  std::string filePath = ament_index_cpp::get_package_share_directory("grid_map_pcl") +
+  std::string filePath = ament_index_cpp::get_package_share_path("grid_map_pcl").string() +
     "/config/parameters.yaml";
   return filePath;
 }

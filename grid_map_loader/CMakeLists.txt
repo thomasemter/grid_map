@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(grid_map_loader)
 
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 ## Find ament macros and libraries
 find_package(ament_cmake REQUIRED)
 find_package(grid_map_cmake_helpers REQUIRED)
@@ -36,21 +40,25 @@ add_library(${library_name} SHARED
 )
 
 ## Specify libraries to link a library or executable target against
-ament_target_dependencies(${PROJECT_NAME} SYSTEM
-  ${dependencies}
+target_link_libraries(${library_name} PUBLIC
+  ${grid_map_msgs_TARGETS}
+  grid_map_ros::grid_map_ros
+)
+
+target_include_directories(${library_name}
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
 target_link_libraries(${PROJECT_NAME} ${library_name})
-
-ament_target_dependencies(${library_name} SYSTEM
-  ${dependencies}
-)
 
 #############
 ## Install ##
 #############
 
 install(TARGETS ${library_name}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -90,7 +98,6 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-ament_export_include_directories(include)
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_dependencies(${dependencies})
-ament_export_libraries(${PROJECT_NAME})
 ament_package()

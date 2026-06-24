@@ -24,9 +24,27 @@ add_library(${PROJECT_NAME}
   src/GridMapOctomapConverter.cpp
 )
 
-ament_target_dependencies(${PROJECT_NAME} SYSTEM
-  ${dependencies}
+target_link_libraries(${PROJECT_NAME} PUBLIC
+  grid_map_core::grid_map_core
+  ${OCTOMAP_LIBRARIES}
 )
+
+target_include_directories(${PROJECT_NAME}
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+set(_octomap_include_dirs ${OCTOMAP_INCLUDE_DIRS})
+if(_octomap_include_dirs)
+  list(REMOVE_ITEM _octomap_include_dirs
+    ${CMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES}
+    ${CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES}
+  )
+endif()
+if(_octomap_include_dirs)
+  target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC ${_octomap_include_dirs})
+endif()
 
 #############
 ## Install ##
@@ -35,6 +53,7 @@ ament_target_dependencies(${PROJECT_NAME} SYSTEM
 # Mark executables and/or libraries for installation
 install(
   TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
@@ -92,10 +111,6 @@ if(TARGET ${PROJECT_NAME}-test)
   )
 endif()
 
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_dependencies(${dependencies})
-ament_export_include_directories(include ${OCTOMAP_INCLUDE_DIRS})
-ament_export_libraries(
-  ${PROJECT_NAME}
-  ${OCTOMAP_LIBRARIES}
-)
 ament_package()

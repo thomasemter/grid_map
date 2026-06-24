@@ -28,6 +28,8 @@ int main(int argc, char ** argv)
     map.getPosition().x(), map.getPosition().y(), map.getFrameId().c_str());
 
   // Work with grid map in a loop.
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node);
   rclcpp::Rate rate(30.0);
   rclcpp::Clock clock;
   while (rclcpp::ok()) {
@@ -108,7 +110,7 @@ int main(int argc, char ** argv)
     publisher->publish(std::move(message));
     RCLCPP_INFO_THROTTLE(node->get_logger(), clock, 1000, "Grid map published.");
 
-    rclcpp::spin_some(node->get_node_base_interface());
+    executor.spin_some();
     rate.sleep();
   }
 

@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(grid_map_filters)
 
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 ## Find ament_cmake macros and libraries
 find_package(ament_cmake REQUIRED)
 find_package(filters REQUIRED)
@@ -83,8 +87,16 @@ add_library(set_basic_layers_filter SHARED src/SetBasicLayersFilter.cpp)
 add_library(buffer_normalizer_filter SHARED src/BufferNormalizerFilter.cpp)
 
 foreach(lib_name ${filter_libs})
-  ament_target_dependencies(${lib_name} SYSTEM
-    ${dependencies}
+  target_link_libraries(${lib_name} PRIVATE
+    ${TBB_LIBRARIES}
+    grid_map_core::grid_map_core
+    ${grid_map_msgs_TARGETS}
+    grid_map_ros::grid_map_ros
+    pluginlib::pluginlib
+  )
+
+  target_include_directories(${lib_name} SYSTEM PRIVATE
+    ${filters_INCLUDE_DIRS}
   )
 
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU")

@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(grid_map_visualization)
 
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 ## Find libraries
 find_package(ament_cmake REQUIRED)
 find_package(grid_map_cmake_helpers REQUIRED)
@@ -52,8 +56,20 @@ add_library(${library_name} SHARED
   src/visualizations/VisualizationBase.cpp
 )
 
-ament_target_dependencies(${library_name} SYSTEM
-  ${dependencies}
+target_link_libraries(${library_name} PUBLIC
+  grid_map_core::grid_map_core
+  ${grid_map_msgs_TARGETS}
+  grid_map_ros::grid_map_ros
+  ${nav_msgs_TARGETS}
+  rclcpp::rclcpp
+  ${sensor_msgs_TARGETS}
+  ${visualization_msgs_TARGETS}
+)
+
+target_include_directories(${library_name}
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
 # Declare cpp node executable
@@ -64,16 +80,13 @@ add_executable(${PROJECT_NAME}
 ## Specify libraries to link executable target against
 target_link_libraries(${PROJECT_NAME} ${library_name})
 
-ament_target_dependencies(${PROJECT_NAME} SYSTEM
-  ${dependencies}
-)
-
 #############
 ## Install ##
 #############
 
 # Mark executables and/or libraries for installation
 install(TARGETS ${library_name}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -119,7 +132,6 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-ament_export_include_directories(include)
-ament_export_libraries(${library_name})
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_dependencies(${dependencies})
 ament_package()

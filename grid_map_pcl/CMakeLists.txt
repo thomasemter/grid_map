@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(grid_map_pcl)
 
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 ## Find ament macros and libraries
 find_package(ament_cmake REQUIRED)
 find_package(grid_map_cmake_helpers REQUIRED)
@@ -57,14 +61,21 @@ add_library(${PROJECT_NAME} SHARED
   ${SRC_FILES}
 )
 
-target_link_libraries(${PROJECT_NAME}
+target_link_libraries(${PROJECT_NAME} PUBLIC
   ${OpenMP_CXX_LIBRARIES}
   ${PCL_LIBRARIES}
   yaml-cpp
+  grid_map_core::grid_map_core
+  ${grid_map_msgs_TARGETS}
+  grid_map_ros::grid_map_ros
+  rclcpp::rclcpp
+  rcutils::rcutils
 )
 
-ament_target_dependencies(${PROJECT_NAME} SYSTEM
-  ${dependencies}
+target_include_directories(${PROJECT_NAME}
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
 add_executable(grid_map_pcl_loader_node
@@ -76,21 +87,21 @@ target_link_libraries(grid_map_pcl_loader_node
   ${OpenMP_CXX_LIBRARIES}
 )
 
-ament_target_dependencies(${PROJECT_NAME}
-  ${dependencies}
-)
-
 #############
 ## Install ##
 #############
 
 # Mark executables and/or libraries for installation
 install(
-  TARGETS
-    ${PROJECT_NAME}
-    grid_map_pcl_loader_node
+  TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+)
+
+install(
+  TARGETS grid_map_pcl_loader_node
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -163,6 +174,5 @@ if(TARGET ${PROJECT_NAME}-test)
   )
 endif()
 
-ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_package()
