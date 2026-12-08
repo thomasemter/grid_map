@@ -46,8 +46,10 @@ include_directories(
 add_definitions(-DQT_NO_KEYWORDS)
 
 ## The list of source files.
-## Headers with Q_OBJECT are moc'd automatically by CMAKE_AUTOMOC.
+## CMAKE_AUTOMOC only scans headers that are part of the target's sources (or that
+## sit next to a source file), so the Q_OBJECT header under include/ must be listed here.
 set(SOURCE_FILES
+  include/grid_map_rviz_plugin/GridMapDisplay.hpp
   src/GridMapDisplay.cpp
   src/GridMapVisual.cpp
 )
