@@ -104,7 +104,7 @@ install(
 
 install(
   DIRECTORY icons
-  DESTINATION share/${PROJECT_NAME}/icons
+  DESTINATION share/${PROJECT_NAME}
 )
 
 install(
